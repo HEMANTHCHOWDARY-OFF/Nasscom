@@ -1,0 +1,15 @@
+.venv/
+venv/
+data/
+tests/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.env.local
+.vscode/
+.idea/
+README.md
+supabase/
+pyproject.toml
+requirements-dev.txt

@@ -1,0 +1,375 @@
+{% extends "base.html" %}
+{% block title %}{{ material.title }} — Cadence{% endblock %}
+{% block body_class %}pastel-canvas app-body{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/workspace.css') }}" />
+{% endblock %}
+
+{% block content %}
+<header class="app-topbar">
+  <div class="app-topbar-inner">
+    <div style="display:flex; align-items:center; gap:12px;">
+      <a href="{{ url_for('pages.dashboard') }}" class="btn btn-secondary btn-sm" style="padding:6px 12px;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        Library
+      </a>
+      <a href="{{ url_for('pages.dashboard') }}" class="brand" aria-label="Cadence home">
+        <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect width="32" height="32" rx="9" fill="#0a0b0d"/>
+          <circle cx="16" cy="16" r="8.5" stroke="#ffffff" stroke-width="2" stroke-opacity="0.32"/>
+          <path d="M16 7.5a8.5 8.5 0 0 1 8.5 8.5" stroke="#bfe8f6" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="16" cy="16" r="3" fill="#ffffff"/>
+        </svg>
+        <span class="brand-hide-sm">Cadence</span>
+      </a>
+    </div>
+
+    <nav class="top-nav-pill" role="tablist" aria-label="Document sections">
+      <button type="button" class="top-nav-link {{ 'active' if initial_tab == 'summary' else '' }}" data-ws-tab="summary">Summary</button>
+      <button type="button" class="top-nav-link {{ 'active' if initial_tab == 'flashcards' else '' }}" data-ws-tab="flashcards">Flashcards</button>
+      <button type="button" class="top-nav-link {{ 'active' if initial_tab == 'quizzes' else '' }}" data-ws-tab="quizzes">Quizzes</button>
+      <button type="button" class="top-nav-link {{ 'active' if initial_tab == 'schedule' else '' }}" data-ws-tab="schedule">Schedule</button>
+      <button type="button" class="top-nav-link {{ 'active' if initial_tab == 'analytics' else '' }}" data-ws-tab="analytics">Analytics</button>
+    </nav>
+
+    <div class="topbar-right">
+      {% if current_user %}
+      <div class="user-pill" title="{{ current_user.email }}">
+        <span class="user-avatar">{{ (current_user.display_name or current_user.email or 'S')[0]|upper }}</span>
+        <span class="user-pill-name">{{ (current_user.display_name or 'Student').split(' ')[0] }}</span>
+      </div>
+      <button type="button" id="logoutBtn" class="btn btn-ghost btn-sm" style="padding:7px 12px;">Sign out</button>
+      {% endif %}
+    </div>
+  </div>
+</header>
+
+<!-- Mobile section switcher -->
+<div class="mobile-ws-tabs">
+  <button type="button" class="segmented-btn {{ 'active' if initial_tab == 'summary' else '' }}" data-ws-tab="summary">Summary</button>
+  <button type="button" class="segmented-btn {{ 'active' if initial_tab == 'flashcards' else '' }}" data-ws-tab="flashcards">Flashcards</button>
+  <button type="button" class="segmented-btn {{ 'active' if initial_tab == 'quizzes' else '' }}" data-ws-tab="quizzes">Quizzes</button>
+  <button type="button" class="segmented-btn {{ 'active' if initial_tab == 'schedule' else '' }}" data-ws-tab="schedule">Schedule</button>
+  <button type="button" class="segmented-btn {{ 'active' if initial_tab == 'analytics' else '' }}" data-ws-tab="analytics">Analytics</button>
+</div>
+
+<main class="page-content" id="workspaceRoot" data-material-id="{{ material.id }}" data-material-title="{{ material.title }}" data-initial-tab="{{ initial_tab }}">
+  <!-- Active Document Header -->
+  <section class="doc-banner anim-rise">
+    <div style="min-width:0;">
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+        <span class="badge badge-sky">{{ (material.source_type or 'txt')|upper }}</span>
+        <span class="text-xs muted">{{ '{:,}'.format(material.word_count or 0) }} words · {{ material.page_count or 1 }} page{{ '' if (material.page_count or 1) == 1 else 's' }}</span>
+      </div>
+      <h2 class="doc-banner-title">{{ material.title }}</h2>
+      {% if material.topic_tags %}
+      <div class="tag-row" style="margin-top:10px;">
+        {% for tag in material.topic_tags[:6] %}
+          <span class="badge">{{ tag }}</span>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    <button type="button" id="viewExcerptsBtn" class="btn btn-secondary btn-sm">View Document Excerpts</button>
+  </section>
+
+  <!-- 1. SUMMARY TAB -->
+  <section class="ws-pane" data-ws-pane="summary" {{ 'hidden' if initial_tab != 'summary' else '' }}>
+    <div class="grid-sidebar-split">
+      <form id="summaryForm" class="card" style="display:flex; flex-direction:column; gap:14px;">
+        <h3>New Summary</h3>
+        <p class="text-sm muted">Generate structured revision notes with overview, key concepts, definitions, principles, and exam takeaways.</p>
+        <div class="field">
+          <label for="summaryTopic">Focus topic (optional)</label>
+          <input id="summaryTopic" class="input" type="text" placeholder="Leave blank for full document" />
+        </div>
+        <button type="submit" id="summaryGenBtn" class="btn btn-primary" style="width:100%;">
+          Generate Summary
+        </button>
+      </form>
+
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div class="card-title-row" style="margin-bottom:0;">
+          <h3>Previous Summaries <span class="badge" id="summaryCountBadge">0</span></h3>
+        </div>
+        <div id="summariesList" style="display:flex; flex-direction:column; gap:14px;">
+          <div class="empty-state"><h4>Loading summaries...</h4></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. FLASHCARDS TAB -->
+  <section class="ws-pane" data-ws-pane="flashcards" {{ 'hidden' if initial_tab != 'flashcards' else '' }}>
+    <div class="grid-sidebar-split">
+      <form id="flashcardForm" class="card" style="display:flex; flex-direction:column; gap:14px;">
+        <h3>New Flashcard Deck</h3>
+        <p class="text-sm muted">Create question-and-answer flashcards from this document.</p>
+        <div class="field">
+          <label for="flashcardTopic">Focus topic (optional)</label>
+          <input id="flashcardTopic" class="input" type="text" placeholder="e.g. Key definitions" />
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="field">
+            <label for="flashcardDifficulty">Difficulty</label>
+            <select id="flashcardDifficulty" class="select">
+              <option value="mixed">Mixed</option>
+              <option value="easy">Easy</option>
+              <option value="medium" selected>Medium</option>
+              <option value="hard">Hard</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="flashcardCount">Cards</label>
+            <select id="flashcardCount" class="select">
+              <option value="5">5 cards</option>
+              <option value="8" selected>8 cards</option>
+              <option value="12">12 cards</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" id="flashcardGenBtn" class="btn btn-primary" style="width:100%;">
+          Generate Flashcards
+        </button>
+      </form>
+
+      <div style="display:flex; flex-direction:column; gap:18px;">
+        <div class="card">
+          <div class="card-title-row">
+            <h3>Review Deck</h3>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <select id="fcFilterDifficulty" class="select" style="width:auto; padding:6px 12px; font-size:0.82rem;">
+                <option value="">All levels</option>
+                <option value="easy">Easy</option>
+                <option value="medium">Medium</option>
+                <option value="hard">Hard</option>
+              </select>
+              <span class="badge" id="fcCounter">0 / 0</span>
+            </div>
+          </div>
+          <div id="fcStageWrap"></div>
+        </div>
+
+        <div>
+          <h3 style="font-size:1rem; margin-bottom:12px;">Saved Cards History</h3>
+          <div id="fcGrid" class="mini-card-grid"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. QUIZZES TAB -->
+  <section class="ws-pane" data-ws-pane="quizzes" {{ 'hidden' if initial_tab != 'quizzes' else '' }}>
+    <div id="quizSubNav" style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:18px; flex-wrap:wrap;">
+      <div class="segmented">
+        <button type="button" class="segmented-btn active" data-qview="builder">Configure &amp; History</button>
+        <button type="button" class="segmented-btn" data-qview="active" id="activeQuizTabBtn" hidden>Active Quiz</button>
+        <button type="button" class="segmented-btn" data-qview="results" id="resultsQuizTabBtn" hidden>Results</button>
+      </div>
+    </div>
+
+    <div id="quizBuilderView" class="grid-sidebar-split">
+      <form id="quizGenForm" class="card" style="display:flex; flex-direction:column; gap:14px;">
+        <h3>New Quiz</h3>
+        <p class="text-sm muted">Generate questions from this document with automated scoring and explanations.</p>
+        <div class="field">
+          <label for="quizTopic">Focus topic (optional)</label>
+          <input id="quizTopic" class="input" type="text" placeholder="Leave blank for full document" />
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="field">
+            <label for="quizDifficulty">Difficulty</label>
+            <select id="quizDifficulty" class="select">
+              <option value="mixed">Mixed</option>
+              <option value="easy">Easy</option>
+              <option value="medium" selected>Medium</option>
+              <option value="hard">Hard</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="quizCount">Questions</label>
+            <select id="quizCount" class="select">
+              <option value="4">4 questions</option>
+              <option value="6" selected>6 questions</option>
+              <option value="8">8 questions</option>
+              <option value="10">10 questions</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Question types</label>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <label class="mat-check" style="flex:1; min-width:85px;"><input type="checkbox" name="qtype" value="mcq" checked /> MCQ</label>
+            <label class="mat-check" style="flex:1; min-width:105px;"><input type="checkbox" name="qtype" value="true_false" checked /> True / False</label>
+            <label class="mat-check" style="flex:1; min-width:118px;"><input type="checkbox" name="qtype" value="short_answer" checked /> Short Answer</label>
+          </div>
+        </div>
+        <button type="submit" id="quizGenBtn" class="btn btn-primary" style="width:100%;">
+          Generate &amp; Start Quiz
+        </button>
+      </form>
+
+      <div style="display:flex; flex-direction:column; gap:16px;">
+        <section class="card">
+          <div class="card-title-row">
+            <h3>Previous Quiz History <span class="badge" id="attemptCountBadge">0</span></h3>
+          </div>
+          <div id="quizHistoryContainer" class="table-scroll">
+            <p class="text-sm muted">No previous quiz attempts for this document yet.</p>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-title-row">
+            <h3>Saved Quizzes <span class="badge" id="savedQuizCount">0</span></h3>
+          </div>
+          <div id="savedQuizzesList">
+            <p class="text-sm muted">Loading quizzes...</p>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div id="quizActiveView" hidden></div>
+    <div id="quizResultsView" hidden></div>
+  </section>
+
+  <!-- 4. SCHEDULE TAB -->
+  <section class="ws-pane" data-ws-pane="schedule" {{ 'hidden' if initial_tab != 'schedule' else '' }}>
+    <div id="adaptationBanner" class="adaptation-banner" hidden style="margin-bottom:16px;">
+      <span><strong>New quiz results available.</strong> Refresh your 7-day plan to prioritize newly detected weak topics.</span>
+      <button type="button" id="bannerAdaptBtn" class="btn btn-primary btn-sm">Re-adapt Plan</button>
+    </div>
+
+    <section class="card" style="margin-bottom:18px;">
+      <form id="scheduleGenForm" style="display:flex; gap:14px; align-items:flex-end; flex-wrap:wrap;">
+        <div class="field" style="min-width:190px;">
+          <label for="examDateInput">Exam date (optional)</label>
+          <input id="examDateInput" class="input" type="date" />
+        </div>
+        <div class="field" style="min-width:170px;">
+          <label for="dailyMinutesInput">Daily minutes</label>
+          <input id="dailyMinutesInput" class="input" type="number" min="20" max="480" step="5" value="90" required />
+        </div>
+        <button type="submit" id="scheduleGenBtn" class="btn btn-primary">
+          Generate / Adapt 7-Day Plan
+        </button>
+      </form>
+    </section>
+
+    <section id="scheduleSummaryCard" class="card" hidden style="margin-bottom:18px;">
+      <div class="card-title-row">
+        <div>
+          <h3 id="schedTitle">7-Day Plan</h3>
+          <p id="schedRationale" class="text-sm muted" style="margin-top:4px;"></p>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <span class="badge badge-sky" id="schedVersionBadge">v1</span>
+          <span class="badge badge-peach" id="schedExamBadge" hidden></span>
+          <span class="badge badge-mint" id="schedProgressBadge">0% complete</span>
+        </div>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill mint" id="schedProgressBar" style="width:0%;"></div>
+      </div>
+      <div id="schedFocusTags" class="tag-row" style="margin-top:12px;"></div>
+    </section>
+
+    <div id="scheduleGridWrap">
+      <div class="empty-state"><h4>Loading schedule...</h4></div>
+    </div>
+  </section>
+
+  <!-- 5. ANALYTICS TAB -->
+  <section class="ws-pane" data-ws-pane="analytics" {{ 'hidden' if initial_tab != 'analytics' else '' }}>
+    <section class="kpi-grid" style="margin-bottom:18px;">
+      <div class="kpi-card">
+        <span class="kpi-label">Average Score</span>
+        <span class="kpi-value" id="anAvgScore">—</span>
+        <span class="kpi-sub" id="anAttemptsSub">0 quizzes graded</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Weak Topics</span>
+        <span class="kpi-value" id="anWeakCount">0</span>
+        <span class="kpi-sub">Below 65% average</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Strong Topics</span>
+        <span class="kpi-value" id="anStrongCount">0</span>
+        <span class="kpi-sub">82% and above</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Plan Completion</span>
+        <span class="kpi-value" id="anPlanPct">0%</span>
+        <span class="kpi-sub" id="anStreakSub">0-day streak</span>
+      </div>
+    </section>
+
+    <div class="grid-2" style="margin-bottom:18px;">
+      <section class="card">
+        <div class="card-title-row"><h3>Score Trend</h3></div>
+        <div class="chart-wrap"><canvas id="scoreTrendChart"></canvas></div>
+      </section>
+      <section class="card">
+        <div class="card-title-row"><h3>Topic Mastery</h3></div>
+        <div class="chart-wrap"><canvas id="topicMasteryChart"></canvas></div>
+      </section>
+    </div>
+
+    <div class="grid-2">
+      <section class="card">
+        <div class="card-title-row"><h3>Accuracy by Question Format</h3></div>
+        <div class="chart-wrap"><canvas id="formatAccuracyChart"></canvas></div>
+      </section>
+      <section class="card">
+        <div class="card-title-row"><h3>Flashcard Mastery</h3></div>
+        <div class="chart-wrap"><canvas id="flashcardStatusChart"></canvas></div>
+      </section>
+    </div>
+  </section>
+</main>
+
+<!-- Document Excerpts Modal -->
+<div id="excerptsModal" class="modal-backdrop" hidden role="dialog" aria-modal="true">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <div>
+        <h3>Document Excerpts</h3>
+        <div class="text-xs muted">{{ material.title }}</div>
+      </div>
+      <button type="button" id="closeExcerptsModal" class="btn btn-ghost btn-sm">Close</button>
+    </div>
+    <div class="modal-body" id="excerptsModalBody">
+      {% for ch in material.chunks or [] %}
+        <div class="chunk-box">
+          <div style="display:flex; justify-content:space-between; gap:8px;">
+            <strong>Excerpt {{ ch.chunk_index + 1 }} · {{ ch.heading or 'Section' }}</strong>
+          </div>
+          <pre>{{ ch.content }}</pre>
+        </div>
+      {% else %}
+        <p class="text-sm muted">No text excerpts available.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<script>
+  const logoutBtn = document.getElementById("logoutBtn");
+  if (logoutBtn) {
+    logoutBtn.addEventListener("click", async () => {
+      try {
+        await CadenceAPI.post("/api/auth/logout", {});
+        window.location.href = "/";
+      } catch (err) {
+        CadenceAPI.toast(err.message, "error");
+      }
+    });
+  }
+</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+<script src="{{ url_for('static', filename='js/workspace.js') }}"></script>
+{% endblock %}

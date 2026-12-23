@@ -1,0 +1,102 @@
+{% extends "app_shell.html" %}
+{% block title %}Performance Analytics — Cadence{% endblock %}
+
+{% block page_content %}
+<div class="page-intro">
+  <div>
+    <h2>Performance Analytics</h2>
+    <p>Track score trajectories, topic-wise mastery, question format accuracy, and weekly study momentum.</p>
+  </div>
+  <a href="{{ url_for('pages.quizzes') }}" class="btn btn-primary">Take Practice Quiz</a>
+</div>
+
+<section class="kpi-grid">
+  <div class="kpi-card">
+    <span class="kpi-label">Average Score</span>
+    <span class="kpi-value" id="anAvgScore">—</span>
+    <span class="kpi-sub" id="anAttemptsSub">0 quizzes graded</span>
+  </div>
+  <div class="kpi-card">
+    <span class="kpi-label">Weak Topics</span>
+    <span class="kpi-value" id="anWeakCount">—</span>
+    <span class="kpi-sub">Below 65% average</span>
+  </div>
+  <div class="kpi-card">
+    <span class="kpi-label">Strong Topics</span>
+    <span class="kpi-value" id="anStrongCount">—</span>
+    <span class="kpi-sub">82% and above</span>
+  </div>
+  <div class="kpi-card">
+    <span class="kpi-label">Plan Completion</span>
+    <span class="kpi-value" id="anPlanPct">—</span>
+    <span class="kpi-sub" id="anStreakSub">0-day streak</span>
+  </div>
+</section>
+
+<div class="grid-2">
+  <section class="card">
+    <div class="card-title-row">
+      <h3>Quiz Score Trend</h3>
+      <span class="badge badge-sky">Recent Attempts</span>
+    </div>
+    <div class="chart-wrap"><canvas id="scoreTrendChart"></canvas></div>
+  </section>
+
+  <section class="card">
+    <div class="card-title-row">
+      <h3>Topic-Wise Mastery</h3>
+      <span class="badge badge-peach">Weak &lt; 65%</span>
+    </div>
+    <div class="chart-wrap"><canvas id="topicMasteryChart"></canvas></div>
+  </section>
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <div class="card-title-row">
+      <h3>Accuracy by Question Format</h3>
+    </div>
+    <div class="chart-wrap"><canvas id="formatAccuracyChart"></canvas></div>
+  </section>
+
+  <section class="card">
+    <div class="card-title-row">
+      <h3>Last 7 Days Activity</h3>
+      <span class="badge badge-mint">Quizzes &amp; Tasks</span>
+    </div>
+    <div class="chart-wrap"><canvas id="weeklyActivityChart"></canvas></div>
+  </section>
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <div class="card-title-row">
+      <h3>Flashcard Mastery Breakdown</h3>
+    </div>
+    <div class="chart-wrap" style="height:230px;"><canvas id="flashcardStatusChart"></canvas></div>
+  </section>
+
+  <section class="card">
+    <div class="card-title-row">
+      <h3>Topic Status Breakdown</h3>
+    </div>
+    <div id="topicTableWrap" class="table-scroll">
+      <p class="text-sm muted">No topic scores recorded yet.</p>
+    </div>
+  </section>
+</div>
+
+<section class="card">
+  <div class="card-title-row">
+    <h3>Recent Quiz History</h3>
+  </div>
+  <div id="analyticsHistoryWrap" class="table-scroll">
+    <p class="text-sm muted">No quiz history yet.</p>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+<script src="{{ url_for('static', filename='js/analytics.js') }}"></script>
+{% endblock %}

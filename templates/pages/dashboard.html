@@ -1,0 +1,140 @@
+{% extends "app_shell.html" %}
+{% block title %}Overview — Cadence{% endblock %}
+
+{% block page_content %}
+<section class="dash-hero anim-rise">
+  <div>
+    <h2 class="dash-greeting">Welcome back, {{ (current_user.display_name or 'Student').split(' ')[0] }}</h2>
+    <p class="dash-sub">Your study materials, revision studio, quizzes, and weekly plan in one place.</p>
+  </div>
+  <div style="display:flex; gap:10px; flex-wrap:wrap;">
+    <a href="{{ url_for('pages.materials') }}" class="btn btn-secondary">Upload Material</a>
+    <a href="{{ url_for('pages.quizzes') }}" class="btn btn-primary">Take a Quiz</a>
+  </div>
+</section>
+
+<!-- Clean 4-metric KPI strip -->
+<section class="kpi-grid anim-rise anim-delay-1">
+  <div class="kpi-card">
+    <div class="kpi-top">
+      <span class="kpi-label">Study Materials</span>
+      <span class="kpi-icon sky" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      </span>
+    </div>
+    <span class="kpi-value" id="kpiMaterials">0</span>
+    <span class="kpi-sub" id="kpiMaterialsSub">Uploaded notes &amp; docs</span>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-top">
+      <span class="kpi-label">Average Score</span>
+      <span class="kpi-icon peach" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      </span>
+    </div>
+    <span class="kpi-value" id="kpiAvgScore">—</span>
+    <span class="kpi-sub" id="kpiAttempts">No quizzes taken yet</span>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-top">
+      <span class="kpi-label">Flashcards Mastered</span>
+      <span class="kpi-icon mint" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="9 12 11 14 15 10"/></svg>
+      </span>
+    </div>
+    <span class="kpi-value" id="kpiMastered">0</span>
+    <span class="kpi-sub" id="kpiFlashcards">0 total flashcards</span>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-top">
+      <span class="kpi-label">Topics to Review</span>
+      <span class="kpi-icon rose" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      </span>
+    </div>
+    <span class="kpi-value" id="kpiWeakTopics">0</span>
+    <span class="kpi-sub" id="kpiPlanSub">0% plan complete</span>
+  </div>
+</section>
+
+<!-- Core 4-Module Bento Grid -->
+<section class="bento-grid anim-rise anim-delay-2">
+  <a href="{{ url_for('pages.materials') }}" class="bento-card sky">
+    <div class="bento-head">
+      <span class="bento-index">01</span>
+      <span class="bento-arrow" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+      </span>
+    </div>
+    <h3>Study Materials</h3>
+    <p>Upload PDF, DOCX, or TXT files, or paste lecture notes directly to build your library.</p>
+    <div class="bento-meta" id="bentoMaterialsMeta">0 documents ready</div>
+  </a>
+
+  <a href="{{ url_for('pages.studio') }}" class="bento-card peach">
+    <div class="bento-head">
+      <span class="bento-index">02</span>
+      <span class="bento-arrow" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+      </span>
+    </div>
+    <h3>Summaries &amp; Flashcards</h3>
+    <p>Generate structured revision notes, definitions, and difficulty-tiered Q&amp;A flashcard decks.</p>
+    <div class="bento-meta" id="bentoStudioMeta">0 summaries · 0 cards</div>
+  </a>
+
+  <a href="{{ url_for('pages.quizzes') }}" class="bento-card peach">
+    <div class="bento-head">
+      <span class="bento-index">03</span>
+      <span class="bento-arrow" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+      </span>
+    </div>
+    <h3>Quizzes &amp; Assessment</h3>
+    <p>Practice MCQ, True/False, and short-answer questions with instant scores and explanations.</p>
+    <div class="bento-meta" id="bentoQuizzesMeta">0 attempts completed</div>
+  </a>
+
+  <a href="{{ url_for('pages.schedule') }}" class="bento-card sky">
+    <div class="bento-head">
+      <span class="bento-index">04</span>
+      <span class="bento-arrow" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+      </span>
+    </div>
+    <h3>Adaptive 7-Day Schedule</h3>
+    <p>Get a focused seven-day plan prioritizing weak topics, revision tasks, and exam dates.</p>
+    <div class="bento-meta" id="bentoScheduleMeta">Build your weekly plan</div>
+  </a>
+</section>
+
+<!-- Focused 2-column snapshot -->
+<div class="grid-2 anim-rise anim-delay-3">
+  <section class="card">
+    <div class="card-title-row">
+      <h3>Topic Performance</h3>
+      <a href="{{ url_for('pages.analytics') }}" class="text-sm muted">Full analytics</a>
+    </div>
+    <div id="topicsSpotlight">
+      <p class="text-sm muted">Complete a quiz to see which topics are strong and which need extra practice.</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-title-row">
+      <h3>Up Next in Your Plan</h3>
+      <a href="{{ url_for('pages.schedule') }}" class="text-sm muted">Open schedule</a>
+    </div>
+    <div id="nextTaskCard">
+      <p class="text-sm muted">Create a seven-day schedule to see your next recommended study session.</p>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,106 @@
+{% extends "app_shell.html" %}
+{% block title %}Summaries &amp; Flashcards — Cadence{% endblock %}
+
+{% block page_content %}
+<div class="page-intro">
+  <div>
+    <h2>Summaries &amp; Flashcards</h2>
+    <p>Generate structured academic revision notes and Q&amp;A flashcards grounded in your selected study materials.</p>
+  </div>
+  <div class="segmented" role="tablist">
+    <button type="button" class="segmented-btn {{ 'active' if initial_tab == 'summaries' else '' }}" data-studio-tab="summaries">Summaries</button>
+    <button type="button" class="segmented-btn {{ 'active' if initial_tab == 'flashcards' else '' }}" data-studio-tab="flashcards">Flashcards</button>
+  </div>
+</div>
+
+<!-- Summaries Panel -->
+<section id="summariesPanel" {{ 'hidden' if initial_tab != 'summaries' else '' }}>
+  <div class="grid-sidebar-split">
+    <form id="summaryForm" class="card" style="display:flex; flex-direction:column; gap:14px;">
+      <h3>Generate Summary</h3>
+      <div class="field">
+        <label>Select study materials (leave unchecked for all)</label>
+        <div id="summaryMatList" class="mat-selector"><p class="text-xs muted">Loading materials...</p></div>
+      </div>
+      <div class="field">
+        <label for="summaryTopic">Topic focus (optional)</label>
+        <input id="summaryTopic" class="input" type="text" value="{{ initial_topic }}" placeholder="e.g. Backpropagation, ACID properties" />
+      </div>
+      <button type="submit" id="summaryGenBtn" class="btn btn-primary" style="width:100%;">
+        Generate Structured Notes
+      </button>
+    </form>
+
+    <div id="summariesList" style="display:flex; flex-direction:column; gap:14px;">
+      <div class="empty-state"><h4>Loading saved notes...</h4></div>
+    </div>
+  </div>
+</section>
+
+<!-- Flashcards Panel -->
+<section id="flashcardsPanel" {{ 'hidden' if initial_tab != 'flashcards' else '' }}>
+  <div class="grid-sidebar-split">
+    <form id="flashcardForm" class="card" style="display:flex; flex-direction:column; gap:14px;">
+      <h3>Generate Flashcards</h3>
+      <div class="field">
+        <label>Select study materials (leave unchecked for all)</label>
+        <div id="flashcardMatList" class="mat-selector"><p class="text-xs muted">Loading materials...</p></div>
+      </div>
+      <div class="field">
+        <label for="flashcardTopic">Topic focus (optional)</label>
+        <input id="flashcardTopic" class="input" type="text" value="{{ initial_topic }}" placeholder="e.g. Memory management" />
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="field">
+          <label for="flashcardDifficulty">Difficulty</label>
+          <select id="flashcardDifficulty" class="select">
+            <option value="mixed">Mixed</option>
+            <option value="easy">Easy</option>
+            <option value="medium" selected>Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="flashcardCount">Cards</label>
+          <select id="flashcardCount" class="select">
+            <option value="5">5 cards</option>
+            <option value="8" selected>8 cards</option>
+            <option value="12">12 cards</option>
+            <option value="16">16 cards</option>
+          </select>
+        </div>
+      </div>
+      <button type="submit" id="flashcardGenBtn" class="btn btn-primary" style="width:100%;">
+        Generate Flashcard Deck
+      </button>
+    </form>
+
+    <div style="display:flex; flex-direction:column; gap:18px;">
+      <div class="card">
+        <div class="card-title-row">
+          <h3>Active Review Deck</h3>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <select id="fcFilterDifficulty" class="select" style="width:auto; padding:6px 12px; font-size:0.82rem;">
+              <option value="">All levels</option>
+              <option value="easy">Easy</option>
+              <option value="medium">Medium</option>
+              <option value="hard">Hard</option>
+            </select>
+            <span class="badge" id="fcCounter">0 / 0</span>
+          </div>
+        </div>
+        <div id="fcStageWrap"></div>
+      </div>
+
+      <div>
+        <h3 style="font-size:1rem; margin-bottom:12px;">All Flashcards</h3>
+        <div id="fcGrid" class="mini-card-grid"></div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/studio.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,98 @@
+{% extends "app_shell.html" %}
+{% block title %}Quizzes &amp; Assessment — Cadence{% endblock %}
+
+{% block page_content %}
+<div class="page-intro">
+  <div>
+    <h2>Quizzes &amp; Assessment</h2>
+    <p>Generate assessments across MCQ, True/False, and Short Answer formats from your uploaded notes. Every submission updates topic mastery.</p>
+  </div>
+  <div id="quizViewTabs" class="segmented">
+    <button type="button" class="segmented-btn active" data-quiz-tab="builder">Generate</button>
+    <button type="button" class="segmented-btn" data-quiz-tab="active" id="activeQuizTabBtn" hidden>Active Quiz</button>
+    <button type="button" class="segmented-btn" data-quiz-tab="results" id="resultsQuizTabBtn" hidden>Results</button>
+    <button type="button" class="segmented-btn" data-quiz-tab="history">History</button>
+  </div>
+</div>
+
+<!-- Builder Panel -->
+<section id="quizBuilderPanel">
+  <div class="grid-sidebar-split">
+    <form id="quizGenForm" class="card" style="display:flex; flex-direction:column; gap:14px;">
+      <h3>Configure New Quiz</h3>
+      <div class="field">
+        <label>Source materials (leave unchecked for all)</label>
+        <div id="quizMatList" class="mat-selector"><p class="text-xs muted">Loading materials...</p></div>
+      </div>
+      <div class="field">
+        <label for="quizTopic">Topic focus (optional)</label>
+        <input id="quizTopic" class="input" type="text" value="{{ initial_topic }}" placeholder="e.g. Scheduling algorithms" />
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="field">
+          <label for="quizDifficulty">Difficulty</label>
+          <select id="quizDifficulty" class="select">
+            <option value="mixed">Mixed</option>
+            <option value="easy">Easy</option>
+            <option value="medium" selected>Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="quizCount">Questions</label>
+          <select id="quizCount" class="select">
+            <option value="4">4 questions</option>
+            <option value="6" selected>6 questions</option>
+            <option value="8">8 questions</option>
+            <option value="10">10 questions</option>
+            <option value="15">15 questions</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Question formats</label>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <label class="mat-check" style="flex:1; min-width:95px;"><input type="checkbox" name="qtype" value="mcq" checked /> MCQ</label>
+          <label class="mat-check" style="flex:1; min-width:110px;"><input type="checkbox" name="qtype" value="true_false" checked /> True / False</label>
+          <label class="mat-check" style="flex:1; min-width:120px;"><input type="checkbox" name="qtype" value="short_answer" checked /> Short Answer</label>
+        </div>
+      </div>
+      <button type="submit" id="quizGenBtn" class="btn btn-primary" style="width:100%;">
+        Generate &amp; Start Quiz
+      </button>
+    </form>
+
+    <section class="card">
+      <div class="card-title-row">
+        <h3>Saved Quizzes</h3>
+        <span class="badge" id="savedQuizCount">0</span>
+      </div>
+      <div id="savedQuizzesList">
+        <p class="text-sm muted">Loading quizzes...</p>
+      </div>
+    </section>
+  </div>
+</section>
+
+<!-- Active Quiz Runner -->
+<section id="quizActivePanel" hidden></section>
+
+<!-- Graded Results Panel -->
+<section id="quizResultsPanel" hidden></section>
+
+<!-- History Panel -->
+<section id="quizHistoryPanel" hidden>
+  <div class="card">
+    <div class="card-title-row">
+      <h3>Assessment History</h3>
+    </div>
+    <div id="quizHistoryContainer" class="table-scroll">
+      <p class="text-sm muted">No attempts recorded yet.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/quizzes.js') }}"></script>
+{% endblock %}

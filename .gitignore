@@ -1,0 +1,23 @@
+# Environment & secrets
+.env
+.env.local
+.vercel
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+
+# Local fallback data & uploads
+data/
+*.db
+*.sqlite3
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
