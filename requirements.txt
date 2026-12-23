@@ -1,0 +1,9 @@
+Flask>=3.1.0,<4.0.0
+python-dotenv>=1.0.1,<2.0.0
+pypdf>=5.0.0,<6.0.0
+python-docx>=1.1.2,<2.0.0
+requests>=2.32.0,<3.0.0
+Werkzeug>=3.1.0,<4.0.0
+
+# Optional local neural embeddings (not recommended on serverless due to image size):
+# sentence-transformers>=3.0.0

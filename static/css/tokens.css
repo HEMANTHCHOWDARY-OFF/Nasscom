@@ -1,0 +1,91 @@
+/* =====================================================================
+   Cadence Design Tokens
+   Luminous pastel cyan, sky blue, warm peach & off-white system
+   Minimalist black typography, rounded pills, hairline borders
+   ===================================================================== */
+
+:root {
+  /* Atmospheric pastel palette */
+  --sky-cyan: #a8e1f5;
+  --sky-blue: #cbeefa;
+  --sky-mist: #e8f6fb;
+  --off-white: #fafaf8;
+  --cream: #fcfbf9;
+  --pure-white: #ffffff;
+  --peach-soft: #f9dfc9;
+  --peach-warm: #f4cdb4;
+  --blush-tint: #fcf3ec;
+
+  /* Neutrals & typography */
+  --ink: #111315;
+  --ink-strong: #0a0b0d;
+  --ink-secondary: #49505a;
+  --ink-muted: #6c737f;
+  --ink-subtle: #949ba6;
+
+  /* Surfaces */
+  --surface: #ffffff;
+  --surface-translucent: rgba(255, 255, 255, 0.80);
+  --surface-glass: rgba(255, 255, 255, 0.68);
+  --surface-topbar: rgba(255, 255, 255, 0.72);
+  --surface-muted: #f4f4f1;
+  --surface-hover: rgba(17, 19, 21, 0.045);
+
+  /* Hairline borders & inner glass highlights */
+  --border: rgba(17, 19, 21, 0.08);
+  --border-strong: rgba(17, 19, 21, 0.14);
+  --border-subtle: rgba(17, 19, 21, 0.055);
+  --highlight-inset: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+
+  /* Restrained semantic accents */
+  --accent-sky-bg: #e8f5fb;
+  --accent-sky-fg: #185873;
+  --accent-sky-line: #b9e0f0;
+
+  --accent-mint-bg: #e8f6ef;
+  --accent-mint-fg: #196241;
+  --accent-mint-line: #bae3cf;
+
+  --accent-peach-bg: #fdefe6;
+  --accent-peach-fg: #87411d;
+  --accent-peach-line: #f3cab0;
+
+  --accent-amber-bg: #fdf5e3;
+  --accent-amber-fg: #7b5310;
+  --accent-amber-line: #efd8a2;
+
+  --accent-rose-bg: #fbecee;
+  --accent-rose-fg: #872937;
+  --accent-rose-line: #f0c2c9;
+
+  /* Typography */
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    Helvetica, Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas,
+    monospace;
+
+  /* Radii */
+  --radius-xs: 8px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-xl: 28px;
+  --radius-pill: 9999px;
+
+  /* Refined soft elevation */
+  --shadow-xs: 0 1px 2px rgba(17, 19, 21, 0.03), 0 1px 1px rgba(17, 19, 21, 0.02);
+  --shadow-sm: 0 8px 24px rgba(17, 19, 21, 0.045), 0 1px 3px rgba(17, 19, 21, 0.03);
+  --shadow-md: 0 20px 52px rgba(17, 19, 21, 0.07), 0 4px 14px rgba(17, 19, 21, 0.03);
+  --shadow-pill: 0 6px 18px rgba(17, 19, 21, 0.14), 0 1px 2px rgba(17, 19, 21, 0.08);
+
+  /* Layout */
+  --topbar-height: 70px;
+  --max-content: 1180px;
+
+  /* Motion */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-soft: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 160ms;
+  --duration: 260ms;
+  --duration-slow: 620ms;
+}

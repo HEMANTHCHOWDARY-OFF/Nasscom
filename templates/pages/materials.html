@@ -1,0 +1,81 @@
+{% extends "app_shell.html" %}
+{% block title %}Study Materials — Cadence{% endblock %}
+
+{% block page_content %}
+<div class="page-intro">
+  <div>
+    <h2>Study Materials</h2>
+    <p>Upload PDF, DOCX, or TXT files — or paste notes directly. Every document is organized and indexed for quick search and study.</p>
+  </div>
+</div>
+
+<div class="grid-sidebar-split">
+  <section class="card">
+    <div style="margin-bottom:16px;">
+      <div class="segmented" role="tablist">
+        <button type="button" class="segmented-btn active" data-upload-tab="file">Upload File</button>
+        <button type="button" class="segmented-btn" data-upload-tab="text">Paste Notes</button>
+      </div>
+    </div>
+
+    <form id="fileUploadForm" style="display:flex; flex-direction:column; gap:14px;">
+      <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="Choose a study document">
+        <strong id="dropzoneTitle">Drop PDF, DOCX, or TXT here</strong>
+        <span id="dropzoneSub">or click to browse · max {{ system_status.max_upload_mb }} MB</span>
+        <input id="fileInput" type="file" accept=".pdf,.docx,.txt" hidden />
+      </div>
+      <div class="field">
+        <label for="fileTitle">Material title (optional)</label>
+        <input id="fileTitle" class="input" type="text" placeholder="e.g. Operating Systems — Unit 2" maxlength="160" />
+      </div>
+      <button type="submit" id="uploadSubmitBtn" class="btn btn-primary" style="width:100%;">
+        Upload &amp; Index Document
+      </button>
+    </form>
+
+    <form id="textPasteForm" hidden style="display:flex; flex-direction:column; gap:14px;">
+      <div class="field">
+        <label for="pasteTitle">Title</label>
+        <input id="pasteTitle" class="input" type="text" placeholder="e.g. Neural Networks Lecture 5" maxlength="160" required />
+      </div>
+      <div class="field">
+        <label for="pasteText">Study text</label>
+        <textarea id="pasteText" class="textarea" style="min-height:190px;" placeholder="Paste lecture notes, textbook excerpts, or definitions..." required></textarea>
+      </div>
+      <button type="submit" id="pasteSubmitBtn" class="btn btn-primary" style="width:100%;">
+        Process &amp; Index Notes
+      </button>
+    </form>
+  </section>
+
+  <section>
+    <div class="card-title-row">
+      <h3>Your Library <span class="badge" id="libraryCountBadge">0</span></h3>
+      <input id="materialFilterInput" class="input" type="search" placeholder="Filter by title or tag..." style="max-width:240px; padding:7px 12px;" />
+    </div>
+    <div id="materialsContainer" class="material-list">
+      <div class="empty-state">
+        <h4>Loading your library...</h4>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Material Inspection Modal -->
+<div id="materialModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modalMatTitle">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <div>
+        <h3 id="modalMatTitle">Material Chunks</h3>
+        <div id="modalMatMeta" class="text-xs muted"></div>
+      </div>
+      <button type="button" id="closeMatModal" class="btn btn-ghost btn-sm">Close</button>
+    </div>
+    <div class="modal-body" id="modalMatBody"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/materials.js') }}"></script>
+{% endblock %}

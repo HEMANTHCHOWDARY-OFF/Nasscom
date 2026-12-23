@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="csrf-token" content="{{ csrf_token }}" />
+  <title>{% block title %}Cadence — Adaptive Study Platform{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/favicon.svg') }}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}" />
+  {% block styles %}{% endblock %}
+</head>
+<body class="{% block body_class %}pastel-canvas{% endblock %}">
+  <div class="pastel-orb-layer" aria-hidden="true">
+    <div class="pastel-orb cyan"></div>
+    <div class="pastel-orb peach"></div>
+    <div class="pastel-orb sky"></div>
+  </div>
+  {% block content %}{% endblock %}
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+  <script src="{{ url_for('static', filename='js/api.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/motion.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

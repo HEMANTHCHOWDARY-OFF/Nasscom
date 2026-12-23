@@ -1,0 +1,60 @@
+{% extends "app_shell.html" %}
+{% block title %}Study Schedule — Cadence{% endblock %}
+
+{% block page_content %}
+<div class="page-intro">
+  <div>
+    <h2>7-Day Adaptive Study Schedule</h2>
+    <p>Personalised daily tasks prioritising your weak topics, uploaded materials, and optional exam countdown.</p>
+  </div>
+</div>
+
+<div id="adaptationBanner" class="adaptation-banner" hidden>
+  <span><strong>New assessment data detected.</strong> Regenerate your schedule to reprioritise newly identified weak topics.</span>
+  <button type="button" id="bannerAdaptBtn" class="btn btn-primary btn-sm">Re-adapt Schedule Now</button>
+</div>
+
+<section class="card">
+  <form id="scheduleGenForm" style="display:flex; gap:14px; align-items:flex-end; flex-wrap:wrap;">
+    <div class="field" style="min-width:190px;">
+      <label for="examDateInput">Exam date (optional)</label>
+      <input id="examDateInput" class="input" type="date" />
+    </div>
+    <div class="field" style="min-width:170px;">
+      <label for="dailyMinutesInput">Daily budget (minutes)</label>
+      <input id="dailyMinutesInput" class="input" type="number" min="20" max="480" step="5" value="90" required />
+    </div>
+    <button type="submit" id="scheduleGenBtn" class="btn btn-primary">
+      Generate / Adapt 7-Day Plan
+    </button>
+  </form>
+</section>
+
+<section id="scheduleSummaryCard" class="card" hidden>
+  <div class="card-title-row">
+    <div>
+      <h3 id="schedTitle">7-Day Plan</h3>
+      <p id="schedRationale" class="text-sm muted" style="margin-top:4px;"></p>
+    </div>
+    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+      <span class="badge badge-sky" id="schedVersionBadge">v1</span>
+      <span class="badge badge-peach" id="schedExamBadge" hidden></span>
+      <span class="badge badge-mint" id="schedProgressBadge">0% complete</span>
+    </div>
+  </div>
+  <div class="progress-track">
+    <div class="progress-fill mint" id="schedProgressBar" style="width:0%;"></div>
+  </div>
+  <div id="schedFocusTags" class="tag-row" style="margin-top:12px;"></div>
+</section>
+
+<section id="scheduleGridWrap">
+  <div class="empty-state">
+    <h4>Loading your study schedule...</h4>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/schedule.js') }}"></script>
+{% endblock %}

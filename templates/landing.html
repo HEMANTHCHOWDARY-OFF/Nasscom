@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% block title %}Cadence — Adaptive Study Workspace{% endblock %}
+{% block body_class %}pastel-canvas landing-body{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}" />
+{% endblock %}
+
+{% block content %}
+<header id="landingNav" class="landing-nav">
+  <div class="landing-nav-inner">
+    <a href="{{ url_for('pages.landing') }}" class="brand" aria-label="Cadence home">
+      <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <rect width="32" height="32" rx="9" fill="#0a0b0d"/>
+        <circle cx="16" cy="16" r="8.5" stroke="#ffffff" stroke-width="2" stroke-opacity="0.32"/>
+        <path d="M16 7.5a8.5 8.5 0 0 1 8.5 8.5" stroke="#bfe8f6" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="16" cy="16" r="3" fill="#ffffff"/>
+      </svg>
+      <span>Cadence</span>
+    </a>
+
+    {% if current_user %}
+    <nav class="landing-links" aria-label="Workspace">
+      <a href="{{ url_for('pages.dashboard') }}">Overview</a>
+      <a href="{{ url_for('pages.materials') }}">Materials</a>
+      <a href="{{ url_for('pages.studio') }}">Studio</a>
+      <a href="{{ url_for('pages.quizzes') }}">Quizzes</a>
+      <a href="{{ url_for('pages.schedule') }}">Schedule</a>
+      <a href="{{ url_for('pages.analytics') }}">Analytics</a>
+    </nav>
+    <div>
+      <a href="{{ url_for('pages.dashboard') }}" class="btn btn-primary btn-sm">Open Workspace</a>
+    </div>
+    {% else %}
+    <nav class="landing-links" aria-label="Primary">
+      <a href="#modules">Modules</a>
+      <a href="#workflow">How it works</a>
+      <a href="#progress">Progress</a>
+    </nav>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <a href="{{ url_for('pages.login_page') }}" class="btn btn-primary btn-sm">Sign in</a>
+    </div>
+    {% endif %}
+  </div>
+</header>
+
+<main>
+  <section class="landing-hero">
+    <div class="hero-copy-wrap">
+      <div class="hero-eyebrow anim-rise anim-delay-1">
+        <span class="pill-badge">
+          <span class="pill-badge-dot" aria-hidden="true"></span>
+          <span>Personalized study planning from your own notes</span>
+        </span>
+      </div>
+
+      <h1 class="hero-title anim-rise anim-delay-2">Study smarter from the notes you already have.</h1>
+      <p class="hero-subtitle anim-rise anim-delay-3">
+        Upload lecture PDFs, Word documents, or plain text. Cadence turns them into clear revision notes,
+        practice quizzes, and a calm seven-day study plan shaped around your weak spots.
+      </p>
+
+      <div class="hero-actions anim-rise anim-delay-4">
+        {% if current_user %}
+          <a href="{{ url_for('pages.dashboard') }}" class="btn btn-primary btn-lg">Go to Overview</a>
+          <a href="{{ url_for('pages.materials') }}" class="btn btn-secondary btn-lg">Upload notes</a>
+        {% else %}
+          <a href="{{ url_for('pages.register_page') }}" class="btn btn-primary btn-lg">Get started</a>
+          {% if system_status.demo_enabled %}
+            <button type="button" id="landingDemoBtn" class="btn btn-secondary btn-lg">Try live workspace</button>
+          {% else %}
+            <a href="{{ url_for('pages.login_page') }}" class="btn btn-secondary btn-lg">Sign in</a>
+          {% endif %}
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Flowing 3D silk ribbon animation representing adaptive intelligence -->
+    <div class="ribbon-stage anim-rise anim-delay-5" aria-hidden="true">
+      <canvas id="aiRibbonCanvas" class="ribbon-canvas"></canvas>
+    </div>
+  </section>
+
+  <section id="modules" class="landing-section">
+    <div class="section-header" data-reveal>
+      <span class="pill-badge">Four connected modules</span>
+      <h2>Every document feeds revision, quizzes, and planning.</h2>
+      <p>Your progress stays linked across the entire workspace so weak topics surface where they matter most.</p>
+    </div>
+
+    <div class="modules-grid">
+      <article class="module-card" data-reveal data-delay="40">
+        <span class="module-num">01</span>
+        <h3>Study Library &amp; Indexing</h3>
+        <p>Upload PDF, DOCX, and TXT files or paste notes directly. Documents are validated, cleaned, divided along section headings, and indexed per account for fast retrieval.</p>
+      </article>
+
+      <article class="module-card peach" data-reveal data-delay="100">
+        <span class="module-num">02</span>
+        <h3>Summaries &amp; Flashcards</h3>
+        <p>Build structured revision notes with overviews, key concepts, definitions, principles, and exam takeaways — plus interactive flip flashcards across easy, medium, and hard levels.</p>
+      </article>
+
+      <article class="module-card peach" data-reveal data-delay="140">
+        <span class="module-num">03</span>
+        <h3>Quizzes &amp; Instant Grading</h3>
+        <p>Configure multiple-choice, true/false, and short-answer assessments drawn from your materials. Submissions return scores, explanations, and topic-wise strength indicators.</p>
+      </article>
+
+      <article class="module-card" data-reveal data-delay="200">
+        <span class="module-num">04</span>
+        <h3>7-Day Schedule &amp; Analytics</h3>
+        <p>Generate a balanced seven-day study schedule built around weak topics and optional exam dates, complete with progress charts and one-click re-adaptation after every quiz.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="workflow" class="landing-section">
+    <div class="section-header" data-reveal>
+      <span class="pill-badge">How grounding works</span>
+      <h2>Built directly on your course materials.</h2>
+      <p>Every summary, flashcard, and quiz question traces back to passages extracted from your own uploads.</p>
+    </div>
+
+    <div class="rag-strip">
+      <div class="rag-step" data-reveal data-delay="0"><span class="rag-step-idx">1</span><div><strong>Text Extraction</strong><span>Clean parsing for PDF, DOCX, and TXT</span></div></div>
+      <div class="rag-step" data-reveal data-delay="40"><span class="rag-step-idx">2</span><div><strong>Section Chunking</strong><span>Heading-aware overlapping segments</span></div></div>
+      <div class="rag-step" data-reveal data-delay="80"><span class="rag-step-idx">3</span><div><strong>Vector Indexing</strong><span>Normalized embeddings stored per user</span></div></div>
+      <div class="rag-step" data-reveal data-delay="120"><span class="rag-step-idx">4</span><div><strong>Private Storage</strong><span>Strict per-account file &amp; row isolation</span></div></div>
+      <div class="rag-step" data-reveal data-delay="160"><span class="rag-step-idx">5</span><div><strong>Semantic Matching</strong><span>Queries retrieve the closest passages</span></div></div>
+      <div class="rag-step" data-reveal data-delay="200"><span class="rag-step-idx">6</span><div><strong>Citation Tracking</strong><span>Every output links back to source chunks</span></div></div>
+      <div class="rag-step" data-reveal data-delay="240"><span class="rag-step-idx">7</span><div><strong>Guided Prompts</strong><span>Structured context assembly per task</span></div></div>
+      <div class="rag-step" data-reveal data-delay="280"><span class="rag-step-idx">8</span><div><strong>Adaptive Grading</strong><span>Exact keys plus rubric evaluation</span></div></div>
+      <div class="rag-step" data-reveal data-delay="320"><span class="rag-step-idx">9</span><div><strong>Validated Output</strong><span>Schema checks keep every response clean</span></div></div>
+    </div>
+  </section>
+
+  <section id="progress" class="landing-section">
+    <div class="landing-cta-box" data-reveal>
+      <h2>Ready to organize your next exam week?</h2>
+      <p>Create an account to upload your notes, track mastery over time, and keep every revision session focused.</p>
+      <div class="hero-actions" style="margin-bottom:0;">
+        <a href="{{ url_for('pages.register_page') }}" class="btn btn-primary btn-lg">Create account</a>
+        <a href="{{ url_for('pages.login_page') }}" class="btn btn-secondary btn-lg">Sign in</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="landing-footer">
+  <span>Cadence — Adaptive Learning &amp; Study Management Platform</span>
+  <span>Flask · Supabase · Chart.js</span>
+</footer>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/ribbon.js') }}"></script>
+<script>
+  const demoBtn = document.getElementById("landingDemoBtn");
+  if (demoBtn) {
+    demoBtn.addEventListener("click", async () => {
+      demoBtn.disabled = true;
+      try {
+        await CadenceAPI.post("/api/auth/demo", {});
+        window.location.href = "/dashboard";
+      } catch (err) {
+        CadenceAPI.toast(err.message, "error");
+        demoBtn.disabled = false;
+      }
+    });
+  }
+</script>
+{% endblock %}

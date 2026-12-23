@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% block title %}{{ "Sign in" if mode == "login" else "Create account" }} — Cadence{% endblock %}
+{% block body_class %}pastel-canvas auth-page{% endblock %}
+
+{% block content %}
+<header class="auth-nav">
+  <a href="{{ url_for('pages.landing') }}" class="brand">
+    <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <rect width="32" height="32" rx="9" fill="#111315"/>
+      <circle cx="16" cy="16" r="8.5" stroke="#ffffff" stroke-width="2" stroke-opacity="0.32"/>
+      <path d="M16 7.5a8.5 8.5 0 0 1 8.5 8.5" stroke="#bfe8f6" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="16" cy="16" r="3" fill="#ffffff"/>
+    </svg>
+    <span>Cadence</span>
+  </a>
+  <a href="{{ url_for('pages.landing') }}" class="btn btn-ghost btn-sm">Back home</a>
+</header>
+
+<main class="auth-wrap">
+  <div class="auth-card auth-card-split">
+    <aside class="auth-aside">
+      <div class="auth-aside-top">
+        <span class="pill-badge">
+          <span class="pill-badge-dot" aria-hidden="true"></span>
+          <span>Cadence Workspace</span>
+        </span>
+        <h2>{{ "Pick up right where you left off." if mode == "login" else "Turn course notes into steady progress." }}</h2>
+        <p>Keep your lecture files, revision cards, quiz history, and weekly plan together in one calm space.</p>
+      </div>
+
+      <div class="auth-aside-points">
+        <div class="auth-point">
+          <span class="auth-point-num">01</span>
+          <div>
+            <strong>Upload &amp; search</strong>
+            <span>PDF, DOCX, TXT, or pasted lecture notes</span>
+          </div>
+        </div>
+        <div class="auth-point">
+          <span class="auth-point-num">02</span>
+          <div>
+            <strong>Revise &amp; quiz</strong>
+            <span>Structured notes, flashcards, and instant grading</span>
+          </div>
+        </div>
+        <div class="auth-point">
+          <span class="auth-point-num">03</span>
+          <div>
+            <strong>Adaptive week</strong>
+            <span>Seven-day schedule shaped by weak topics</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="auth-form-pane">
+      <h1>{{ "Welcome back" if mode == "login" else "Create your account" }}</h1>
+      <p class="auth-sub">
+        {{ "Sign in to access your materials, quizzes, and schedule." if mode == "login" else "Your documents and progress stay private to your account." }}
+      </p>
+
+      <div id="authError" class="auth-error" hidden></div>
+      <div id="authSuccess" class="auth-success" hidden></div>
+
+      <form id="authForm" class="auth-form" data-mode="{{ mode }}" data-next="{{ next_url }}">
+        {% if mode == "register" %}
+        <div class="field">
+          <label for="displayName">Full name</label>
+          <input id="displayName" class="input" type="text" placeholder="Maya Patel" autocomplete="name" required />
+        </div>
+        {% endif %}
+
+        <div class="field">
+          <label for="email">Email address</label>
+          <input id="email" class="input" type="email" placeholder="you@university.edu" autocomplete="email" required />
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" class="input" type="password" placeholder="At least 6 characters" minlength="6" autocomplete="{{ 'current-password' if mode == 'login' else 'new-password' }}" required />
+        </div>
+
+        <button type="submit" id="authSubmitBtn" class="btn btn-primary btn-lg" style="width:100%; margin-top:4px;">
+          {{ "Sign in" if mode == "login" else "Create account" }}
+        </button>
+      </form>
+
+      {% if system_status.demo_enabled %}
+        <div class="auth-divider">or</div>
+        <button type="button" id="demoLoginBtn" class="btn btn-secondary" style="width:100%;">
+          Continue as Demo Student
+        </button>
+      {% endif %}
+
+      <p class="text-sm muted" style="text-align:center; margin-top:18px;">
+        {% if mode == "login" %}
+          New to Cadence? <a href="{{ url_for('pages.register_page') }}" style="color:var(--ink-strong); font-weight:500;">Create an account</a>
+        {% else %}
+          Already have an account? <a href="{{ url_for('pages.login_page') }}" style="color:var(--ink-strong); font-weight:500;">Sign in</a>
+        {% endif %}
+      </p>
+    </div>
+  </div>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const form = document.getElementById("authForm");
+  const errBox = document.getElementById("authError");
+  const okBox = document.getElementById("authSuccess");
+  const submitBtn = document.getElementById("authSubmitBtn");
+  const mode = form.dataset.mode;
+  const nextUrl = form.dataset.next || "/dashboard";
+
+  function showErr(msg) {
+    if (okBox) okBox.hidden = true;
+    errBox.textContent = msg;
+    errBox.hidden = false;
+  }
+
+  function showSuccess(msg) {
+    errBox.hidden = true;
+    if (okBox) {
+      okBox.textContent = msg;
+      okBox.hidden = false;
+    }
+  }
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    errBox.hidden = true;
+    if (okBox) okBox.hidden = true;
+    const payload = {
+      email: document.getElementById("email").value.trim(),
+      password: document.getElementById("password").value,
+    };
+    if (mode === "register") {
+      payload.display_name = document.getElementById("displayName").value.trim();
+    }
+    submitBtn.disabled = true;
+    try {
+      const endpoint = mode === "register" ? "/api/auth/register" : "/api/auth/login";
+      const res = await CadenceAPI.post(endpoint, payload);
+      if (res.needs_email_confirmation) {
+        showSuccess(res.message || "Check your email to confirm your account, then sign in.");
+        form.reset();
+        submitBtn.disabled = false;
+        return;
+      }
+      window.location.href = nextUrl;
+    } catch (err) {
+      showErr(err.message);
+      submitBtn.disabled = false;
+    }
+  });
+
+  const demoBtn = document.getElementById("demoLoginBtn");
+  if (demoBtn) {
+    demoBtn.addEventListener("click", async () => {
+      errBox.hidden = true;
+      demoBtn.disabled = true;
+      try {
+        await CadenceAPI.post("/api/auth/demo", {});
+        window.location.href = nextUrl;
+      } catch (err) {
+        showErr(err.message);
+        demoBtn.disabled = false;
+      }
+    });
+  }
+</script>
+{% endblock %}
